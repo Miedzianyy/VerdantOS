@@ -149,17 +149,16 @@ If you want to make your program EXITABLE (via Shift+Esc, this will be avaiable 
 MAKE SURE THAT YOU HAVE ALREADY DONE `make setfs` BECAUSE YOU'LL NEED A HDA
 You need to compile your program to a RAW binary
 `yasm -f bin test.asm -o test.bin`
-### Current Reality: `.BIN` Execution Is Broken
-Right now, physically running `.BIN` binaries doesn't work as intended — don't waste hours debugging your ASM if your binary won't launch. 
-
-Until binary execution is fixed:
-- **To add a real program/window/app:** edit `processes.c` directly (register it in the menu/process list and implement its draw/input logic there).
-- Treat the ASM examples below as a preview / reference for how raw 32-bit PIC binaries are structured once loading works properly.
-
 And then, move it to the disk
 `mcopy -i dysk.img <your_file> ::/<path>/<program_name>.BIN`
 
 Then, simply run Your binary in the VerdantOS CLI. For Example `TEXTEDIT.BIN` 
+
+### Current Reality: `.BIN` Execution Is Broken
+Right now, physically running `.BIN` binaries doesn't work as intended — don't waste hours debugging your ASM if your binary won't launch. 
+Until binary execution is fixed:
+- **To add a real program/window/app:** edit `processes.c` directly (register it in the menu/process list and implement its draw/input logic there).
+- Treat the ASM examples below as a preview / reference for how raw 32-bit PIC binaries are structured once loading works properly.
 
 ## Adding a Program Directly in `processes.c`
 
