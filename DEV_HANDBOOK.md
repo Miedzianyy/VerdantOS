@@ -1,5 +1,5 @@
 # VerdantOS Programmer's Handbook
-**Note2Self**: Currently, GUI *Was planned to be supported, but it* doesn't work.
+**Heads-up:** Raw `.BIN` binaries **currently fail to run in practice** (even though the loader/CLI path exists). If you actually want to add a new app or feature to VerdantOS right now, you have to add it directly in `processes.c` instead of shipping a standalone `.BIN`. YOU CAN add GUI programs but not CLI for some reason
 
 ## Hi! Meet the basics.
 If you are reading this "handbook", you probably tought on making VerdantOS Software, didn't you?
@@ -149,12 +149,31 @@ If you want to make your program EXITABLE (via Shift+Esc, this will be avaiable 
 MAKE SURE THAT YOU HAVE ALREADY DONE `make setfs` BECAUSE YOU'LL NEED A HDA
 You need to compile your program to a RAW binary
 `yasm -f bin test.asm -o test.bin`
+### Current Reality: `.BIN` Execution Is Broken
+Right now, physically running `.BIN` binaries doesn't work as intended — don't waste hours debugging your ASM if your binary won't launch. 
+
+Until binary execution is fixed:
+- **To add a real program/window/app:** edit `processes.c` directly (register it in the menu/process list and implement its draw/input logic there).
+- Treat the ASM examples below as a preview / reference for how raw 32-bit PIC binaries are structured once loading works properly.
 
 And then, move it to the disk
 `mcopy -i dysk.img <your_file> ::/<path>/<program_name>.BIN`
 
 Then, simply run Your binary in the VerdantOS CLI. For Example `TEXTEDIT.BIN` 
 
+## Adding a Program Directly in `processes.c`
+
+Because `.BIN` execution currently does not work, the real way to add a new app or window to VerdantOS is to wire it straight into `processes.c`:
+
+1. **Add state (if needed):** If your program needs its own state (counters, text buffers, flags, game board), define a `typedef struct` and a static array indexed by process ID (`[MAX_PROCESSES]`), then zero/reset it in `init_processes()` and initialize it in `create_process()`.
+2. **Add a matcher helper:** Write a small `is_<name>_proc(const WindowProcess* p)` helper (matching by `p->name`) so input and drawing code can identify your window type.
+3. **Add a menu entry:** In `handle_start_and_taskbar_click()`, check the click coordinates inside the Start menu (`mx >= 64 && mx <= 214`) and call `create_process("<name>", x, y, w, h)`. Then draw the matching `"> <name>"` label in `draw_all_processes()` where `start_menu_open` is handled.
+4. **Handle clicks and keys:**
+   - For mouse clicks inside the client area, add a branch in `update_processes()` (inside the `if (clicked_now && !title_bar_clicked ...)` block).
+   - For keyboard input, add a branch in `process_send_key(char c)` checking `focused_process_id`.
+5. **Draw the window:** In `draw_all_processes()`, inside the `for (int i = 0; i < process_count; i++)` loop, add an `else if (is_<name>_proc(p))` branch to render your UI using `gui_draw_rect()` and `gui_draw_string()`.
+### WARNING!!
+If you modify processes.c you must run `make clean && make setfs && make run` instead of `make run` to run this in QEMU. You WILL loose data on your hda.
 ## Questions you might ask
 When Binaries for GUI?
 
